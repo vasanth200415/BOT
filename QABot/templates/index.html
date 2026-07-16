@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAGHAVA Real Estate AI Assistant</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .chat-container {
+            width: 450px;
+            max-width: 90%;
+            height: 600px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: #1a365d; /* Elegant deep corporate blue for real estate */
+            color: #ffffff;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .chat-header h1 {
+            font-size: 1.4rem;
+            margin-bottom: 4px;
+        }
+
+        .chat-header p {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+
+        .chat-box {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .user-message {
+            background: #2b6cb0;
+            color: #ffffff;
+            align-self: flex-end;
+            border-bottom-right-radius: 0;
+        }
+
+        .bot-message {
+            background: #e2e8f0;
+            color: #2d3748;
+            align-self: flex-start;
+            border-bottom-left-radius: 0;
+        }
+
+        .chat-form {
+            display: flex;
+            padding: 15px;
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            outline: none;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+
+        .chat-input:focus {
+            border-color: #2b6cb0;
+        }
+
+        .send-btn {
+            background: #1a365d;
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .send-btn:hover {
+            background: #2b6cb0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="chat-header">
+        <h1>Raghava Real Estate</h1>
+        <p>Ask us about our properties, pricing, or projects</p>
+    </div>
+
+    <div class="chat-box" id="chatBox">
+        <div class="message bot-message">
+            Hello! Welcome to Raghava Real Estate. How can I assist you with your property search today?
+        </div>
+    </div>
+
+    <form class="chat-form" id="chatForm">
+        <input 
+            type="text" 
+            id="userInput" 
+            class="chat-input" 
+            placeholder="Type your question here..." 
+            autocomplete="off" 
+            required
+        >
+        <button type="submit" class="send-btn">Ask</button>
+    </form>
+</div>
+
+<script>
+    const chatForm = document.getElementById('chatForm');
+    const userInput = document.getElementById('userInput');
+    const chatBox = document.getElementById('chatBox');
+
+    chatForm.addEventListener('submit', async (e) => {
+        e.preventDefault(); // Prevents the whole browser page from reloading
+        
+        const questionText = userInput.value.trim();
+        if (!questionText) return;
+
+        // 1. Append User's typed message visually to the chat window
+        appendMessage(questionText, 'user-message');
+        userInput.value = ''; // Reset input field
+
+        // 2. Transmit the data to Flask asynchronously
+        try {
+            const response = await fetch('/ask', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ question: questionText })
+            });
+
+            if (!response.ok) throw new Error('Network error occurred.');
+
+            const data = await response.json();
+            
+            // 3. Append the backend's manual 'response' variable output to the chat window
+            appendMessage(data.response, 'bot-message');
+
+        } catch (error) {
+            console.error(error);
+            appendMessage('Sorry, something went wrong. Please try again.', 'bot-message');
+        }
+    });
+
+    function appendMessage(text, className) {
+        const messageDiv = document.createElement('div');
+        messageDiv.classList.add('message', className);
+        messageDiv.textContent = text;
+        chatBox.appendChild(messageDiv);
+        
+        // Autoscroll the window downwards as conversations progress
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+</script>
+
+</body>
+</html>
